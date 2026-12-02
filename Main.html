@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猜猜畫畫 隨機題目產生器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 40px 30px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      background: linear-gradient(to right, #a5b4fc, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: #c7d2fe;
+      margin-bottom: 40px;
+      font-size: 0.95rem;
+    }
+
+    .prompt-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 40px 20px;
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    #prompt {
+      font-size: 1.6rem;
+      font-weight: 600;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    button {
+      background: linear-gradient(to right, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      font-size: 1.1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.5);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .counter {
+      margin-top: 25px;
+      color: #a5b4fc;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 猜猜畫畫</h1>
+    <p class="subtitle">隨機題目產生器 · 點擊按鈕開始</p>
+
+    <div class="prompt-box">
+      <div id="prompt">點擊下方按鈕產生題目</div>
+    </div>
+
+    <button onclick="generatePrompt()">🎲 產生新題目</button>
+
+    <div class="counter" id="counter"></div>
+  </div>
+
+  <script>
+    // 你可以自由新增或修改題目
+    const prompts = [
+      "一個人在下雨天撐傘跑步",
+      "貓咪在拆聖誕禮物",
+      "兩個人在吵架",
+      "在海邊衝浪",
+      "小孩在吹生日蠟燭",
+      "一位廚師在翻炒中式炒飯",
+      "有人在搭帳篷露營",
+      "交通堵塞的十字路口",
+      "一個人在考試時偷看",
+      "狗狗追著自己的尾巴轉圈",
+      "有人在圖書館裡睡覺",
+      "兩人在電梯裡尷尬對視",
+      "小孩在玩捉迷藏被找到",
+      "有人在燙頭髮",
+      "一群人在開派對跳舞",
+      "有人在滑倒後坐在地上",
+      "貓咪把花瓶打翻",
+      "一個人在半夜偷吃冰箱裡的食物",
+      "兩人在公園餵鴿子",
+      "有人在做瑜伽倒立",
+      "小孩在畫牆上塗鴉被媽媽發現",
+      "一個人在等公車等得不耐煩",
+      "有人在電影院哭得很誇張",
+      "兩人在打雪仗",
+      "有人在廚房裡把湯弄灑了",
+      "一個人在搭飛機時暈機",
+      "貓咪在電腦鍵盤上睡覺",
+      "有人在試穿衣服太緊",
+      "兩人在雨中擁抱",
+      "小孩在盪鞦韆盪很高",
+      "有人在自拍時擺很奇怪的姿勢",
+      "一個人在刷牙時突然想起來一件事",
+      "狗狗在泥巴裡打滾",
+      "有人在演講時忘詞",
+      "兩人在超市搶最後一盒牛奶",
+      "有人在半夜被蚊子吵醒",
+      "小孩在騎腳踏車第一次不靠輔助輪",
+      "一個人在健身房用力過頭臉很紅",
+      "有人在拆快遞拆到很興奮",
+      "兩人在飯店前台爭論房間問題",
+      "有人在煮火鍋時加太多辣椒",
+      "一個人在看恐怖片嚇到抱枕頭",
+      "貓咪在追雷射筆的光點",
+      "有人在搭捷運時被擠到",
+      "兩人在蛋糕店前猶豫要不要買",
+      "有人在燙衣服時燙到手",
+      "小孩在玩水槍把衣服全弄濕",
+      "一個人在整理衣櫃找不到襪子",
+      "有人在開視訊會議時背景很亂",
+      "兩人在海邊看日落牽手",
+      "有人在面試時緊張到手發抖",
+      "一個人在電梯裡放了一個很響的屁",
+      "貓咪把主人的毛線球全部弄亂",
+      "兩人在約會時突然下大雨",
+      "有人在半夜看到蟑螂尖叫",
+      "小孩第一次自己綁鞋帶成功",
+      "一個人在公車上睡着錯過站",
+      "有人在煮飯時火太大冒煙",
+      "兩人在玩遊戲時激烈吵架",
+      "有人在拍照時不小心閉眼"
+    ];
+
+    let lastIndex = -1;
+
+    function generatePrompt() {
+      let index;
+      // 避免連續抽到同一題
+      do {
+        index = Math.floor(Math.random() * prompts.length);
+      } while (index === lastIndex && prompts.length > 1);
+
+      lastIndex = index;
+      document.getElementById("prompt").textContent = prompts[index];
+      document.getElementById("counter").textContent = `目前共有 ${prompts.length} 條題目`;
+    }
+
+    // 頁面載入時自動產生一題
+    generatePrompt();
+  </script>
+</body>
+</html>
